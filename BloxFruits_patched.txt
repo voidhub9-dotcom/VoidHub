@@ -7059,7 +7059,7 @@ GRP_Settings_Settings_Configure = t15.Settings:AddLeftGroupbox("Combat")
 do
 	Initialize = GRP_Settings_Settings_Configure:AddToggle("Fast_Attack", {
 		Text = "Fast Attack",
-		Default = false,
+		Default = true,
 		Callback = function(p133)
 			_G.Seriality = p133
 		end
@@ -7069,7 +7069,7 @@ end
 do
 	Bringmob = GRP_Settings_Settings_Configure:AddToggle("Bring_Mobs", {
 		Text = "Bring Mobs",
-		Default = false,
+		Default = true,
 		Callback = function(p134)
 			_B = p134
 		end
@@ -7851,6 +7851,55 @@ do
 end
 
 GRP_Quests_Auto_Quest_Sea_2 = t15.Quests:AddLeftGroupbox("Auto Quest Sea 2")
+GRP_Quests_Secret_Sea1 = t15.Quests:AddLeftGroupbox("Secret Quest (First Sea)")
+do
+	GRP_Quests_Secret_Sea1:AddToggle("Auto_Secret_Quest_Sea1", {
+		Text = "Auto Secret Quest (First Sea)",
+		Default = false,
+		Callback = function(p)
+			_G.AutoSecretQuest = p
+		end
+	})
+end
+spawn(function()
+	while wait(Sec) do
+		pcall(function()
+			if not (_G.AutoSecretQuest and World1) then return end
+			local lvl = plr.Data.Level.Value
+			if lvl < 1825 then return end
+			local qTitle = _G.QuestTitle()
+			local mob = qTitle:find("Forest Pirate", 1, true) and "Forest Pirate"
+				or (qTitle:find("Mythological Pirate", 1, true) and "Mythological Pirate"
+				or (qTitle:find("Captain Elephant", 1, true) and "Captain Elephant" or nil))
+			if _G.QuestVisible() and mob then
+				local target = GetConnectionEnemies(mob)
+				if target then
+					_tp(target.HumanoidRootPart.CFrame * CFrame.new(0, 20, 0))
+					t9.Kill(target, _G.AutoSecretQuest)
+				else
+					for _, sp in ipairs(workspace._WorldOrigin.EnemySpawns:GetChildren()) do
+						if sp.Name:find(mob, 1, true) then
+							_tp(sp.CFrame * CFrame.new(0, 20, 0))
+							break
+						end
+					end
+				end
+			else
+				if _G.QuestVisible() then
+					replicated.Remotes.CommF_:InvokeServer("AbandonQuest")
+					wait(0.3)
+				end
+				local npcPos = GetQuestPointFromNPC("Secrets Master")
+				if npcPos then
+					_tp(npcPos)
+					wait(1.5)
+					local idx = lvl >= 1875 and 3 or (lvl >= 1850 and 2 or 1)
+					replicated.Remotes.CommF_:InvokeServer("StartQuest", "DeepForestIsland", idx)
+				end
+			end
+		end)
+	end
+end)
 
 do
 	TravelDress = GRP_Quests_Auto_Quest_Sea_2:AddToggle("Auto_Quest_Sea_2", {
