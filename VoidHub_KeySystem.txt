@@ -596,7 +596,10 @@ local function checkKey(key)
 	local ok, err, meta = runLoader(key)
 	if ok then return true, nil, nil, meta end
 	local text, kind = describeError(err)
-	if meta and meta.kind and kind == "UNKNOWN" then kind = meta.kind end
+	if meta and meta.kind then
+		kind = meta.kind
+		if meta.code then text = tostring(err) end
+	end
 	return false, kind, text, meta
 end
 
