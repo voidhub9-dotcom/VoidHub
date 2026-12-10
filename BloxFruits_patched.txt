@@ -7877,11 +7877,17 @@ spawn(function()
 					_tp(target.HumanoidRootPart.CFrame * CFrame.new(0, 20, 0))
 					t9.Kill(target, _G.AutoSecretQuest)
 				else
+					local went = false
 					for _, sp in ipairs(workspace._WorldOrigin.EnemySpawns:GetChildren()) do
 						if sp.Name:find(mob, 1, true) then
 							_tp(sp.CFrame * CFrame.new(0, 20, 0))
+							went = true
 							break
 						end
+					end
+					if not went then
+						local npcPos = GetQuestPointFromNPC("Secrets Master")
+						if npcPos then _tp(npcPos * CFrame.new(0, 10, 0)) end
 					end
 				end
 			else
