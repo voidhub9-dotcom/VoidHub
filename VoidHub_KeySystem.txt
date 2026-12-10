@@ -42,12 +42,12 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local LocalPlayer = Players.LocalPlayer
-local Camera = workspace.CurrentCamera or workspace:WaitForChild("Camera", 10)
+local Camera = workspace.CurrentCamera or workspace:WaitForChild("Camera", 10) or workspace:FindFirstChild("Camera")
 local env = (getgenv and getgenv()) or _G
 
 local function fs(name)
 	local f = env[name]
-	if f == nil and getfenv then f = getfenv(0)[name] end
+	if f == nil and getfenv then local ok, t = pcall(getfenv, 0); if ok and type(t) == "table" then f = t[name] end end
 	return type(f) == "function" and f or nil
 end
 local function try(f, ...)
@@ -859,7 +859,7 @@ hover(CloseBtn, CloseBtn, { BackgroundTransparency = 0.94 }, { BackgroundTranspa
 
 local connections = {}
 table.insert(connections, Card:GetPropertyChangedSignal("AbsoluteSize"):Connect(syncHolder))
-table.insert(connections, Camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale))
+if Camera then table.insert(connections, Camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)) end
 
 local function setStatus(msg, color, iconName)
 	if not msg or msg == "" then Status.Visible = false return end
@@ -971,6 +971,7 @@ local function submit()
 			if saved and saved == key then clearSavedKey() end
 		end
 		setStatus(msg or "Invalid key", C.Red, "icon_alert")
+		if kind == "HWID" then showHintBtn("Reset this device", "reset") end
 		shake(Field, 2.2)
 		tween(FieldStroke, 0.1, { Color = C.Red, Transparency = 0.3 })
 		task.delay(1.2, function() tween(FieldStroke, 0.3, { Color = WHITE, Transparency = 0.86 }) end)
@@ -985,7 +986,11 @@ PasteBtn.MouseButton1Click:Connect(function()
 		setStatus("Key pasted. Press Continue.", C.Sub)
 		return
 	end
-	setStatus("Nothing key-shaped on your clipboard.", C.Amber)
+	if not getClip then
+		setStatus("Clipboard read isn't available on this executor, paste with Ctrl+V", C.Sub)
+	else
+		setStatus("Nothing key-shaped on your clipboard.", C.Amber)
+	end
 	KeyBox:CaptureFocus()
 end)
 GetKey.MouseButton1Click:Connect(function() copy(CONFIG.LootLabsLink, "LootLabs link copied, open it in your browser") end)
