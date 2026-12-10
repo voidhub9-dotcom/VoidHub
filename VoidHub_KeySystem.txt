@@ -509,6 +509,9 @@ local function runLoader(key)
 	if CONFIG.LoaderUrl == "" then return false, "Loader URL is not set yet" end
 	key = tostring(key or ""):gsub("%s+", "")
 	if key == "" then return false, "No key entered" end
+	if type(debug) ~= "table" then
+		return false, "[FlowAuthError:incompatible_executor]", { kind = "EXECUTOR", code = "incompatible_executor" }
+	end
 
 	clearReadyMarker()
 	CAPTURE = {}
