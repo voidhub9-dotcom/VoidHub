@@ -741,7 +741,7 @@ text({ Parent = PasteBtn, LayoutOrder = 2, Text = "Paste", TextSize = 14, FontFa
 hover(PasteBtn, PasteBtn, { BackgroundTransparency = 0.93 }, { BackgroundTransparency = 0.85 })
 pressFx(PasteBtn, 0.94)
 KeyBox.Focused:Connect(function() tween(FieldStroke, 0.15, { Transparency = 0.55 }) end)
-KeyBox.FocusLost:Connect(function() tween(FieldStroke, 0.2, { Transparency = 0.86 }) end)
+KeyBox.FocusLost:Connect(function(enterPressed) tween(FieldStroke, 0.2, { Transparency = 0.86 }); if enterPressed then submit() end end)
 
 local Continue = new("TextButton", {
 	Name = "ContinueBtn", Parent = Form, LayoutOrder = 2, Size = UDim2.new(1, 0, 0, 58),
